@@ -1,14 +1,12 @@
 # Description: Main file for the Choconator bot.
 
-# import libraries
-import discord
 import os
+from pathlib import Path
+
+import discord
 from dotenv import load_dotenv
 from discord.ext import commands
 import importlib
-
-# import cogs
-from cogs import *
 
 load_dotenv()
 
@@ -19,22 +17,22 @@ intents.guilds = True
 intents.members = True
 
 # environment variables
-CHOCONATOR_TOKEN = os.getenv('CHOCONATOR_TOKEN')
-if CHOCONATOR_TOKEN is None:
+CHOCONATOR_TOKEN: str = os.getenv('CHOCONATOR_TOKEN', '')
+if not CHOCONATOR_TOKEN:
     print("Error: CHOCONATOR_TOKEN environment variable is not set.")
-    exit(1)
+    raise SystemExit(1)
 
 # bot instance
 bot = commands.Bot(command_prefix='c.', intents=intents)  
 
 # load cogs
-cog_directory = 'cogs'
+cog_directory = Path(__file__).resolve().parent / 'cogs'
 async def load_cogs():
-    for filename in os.listdir(cog_directory):
-        if filename.endswith('.py') and not filename.startswith('__'):
-            cog_name = filename[:-3]  # Remove the .py extension
+    for cog_path in cog_directory.glob('*.py'):
+        if not cog_path.name.startswith('__'):
+            cog_name = cog_path.stem
             try:
-                module = importlib.import_module(f'{cog_directory}.{cog_name}')
+                module = importlib.import_module(f'cogs.{cog_name}')
                 if hasattr(module, 'setup'):
                     await module.setup(bot)
                 print(f'Successfully loaded cog: {cog_name}')
@@ -46,7 +44,10 @@ async def load_cogs():
 # check if bot is ready
 @bot.event
 async def on_ready():
-    print(f"Logged in as {bot.user} (ID: {bot.user.id}), app ID: {bot.application_id}")
+    if bot.user is None:
+        print("Logged in, but bot user information is unavailable.")
+    else:
+        print(f"Logged in as {bot.user} (ID: {bot.user.id}), app ID: {bot.application_id}")
 
     servers = ''
     
