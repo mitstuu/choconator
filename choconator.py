@@ -23,7 +23,7 @@ if not CHOCONATOR_TOKEN:
     raise SystemExit(1)
 
 # bot instance
-bot = commands.Bot(command_prefix='c.', intents=intents)  
+bot = commands.Bot(command_prefix='c.', intents=intents, help_command=None)
 
 # load cogs
 cog_directory = Path(__file__).resolve().parent / 'cogs'
@@ -33,8 +33,10 @@ async def load_cogs():
             cog_name = cog_path.stem
             try:
                 module = importlib.import_module(f'cogs.{cog_name}')
-                if hasattr(module, 'setup'):
-                    await module.setup(bot)
+                setup = getattr(module, 'setup', None)
+                if setup is None:
+                    continue
+                await setup(bot)
                 print(f'Successfully loaded cog: {cog_name}')
             except Exception as e:
                 print(f'Failed to load cog {cog_name}: {e}')
@@ -69,7 +71,7 @@ async def on_ready():
     for cmd in global_synced:   # Print the synced commands
         print(f" • {cmd.name}")
     
-    await bot.change_presence(activity=discord.Game(name='c.help'))
+    await bot.change_presence(activity=discord.Game(name='/help'))
 
 # event for disconnecting
 @bot.event

@@ -1,31 +1,84 @@
 # Choconator
-Choconator is an all-purpose Discord bot designed to enhance your server experience. With a wide range of features, Choconator aims to provide a seamless and enjoyable environment for your community.
 
-## Features
+Choconator is a small Discord bot with community, utility, fun, administration,
+and moderation commands. Restricted commands check the caller's server
+permissions at runtime and send a private (ephemeral) denial if they do not
+qualify. `/help` is also private and lists restricted commands only when the
+caller has the required permission.
 
-- **Moderation**: Keep your server safe and secure with powerful moderation tools. Choconator can help you manage users, enforce rules, and maintain a positive atmosphere.
+## Commands
 
-- **Fun and Games**: Spice up your server with a variety of fun and interactive games. From trivia quizzes to virtual currency systems, Choconator offers endless entertainment options.
+### Community and utility
 
-- **Utility**: Need quick access to information? Choconator has got you covered. From weather forecasts to currency conversions, this bot provides useful utilities at your fingertips.
+| Command | What it does |
+| --- | --- |
+| `/help` | Show commands available to you and their required permissions. |
+| `/ping` | Check the bot's latency. |
+| `/birthday day month [year]` | Validate a birthday date. Also available as `c.bday` or `c.birthday`; dates are not stored. |
+| `/revivechat` | Post a chat reminder in the configured channel. Limited to once every 30 minutes per server. |
 
-- **Customization**: Make Choconator your own by customizing its behavior and appearance. With configurable settings and personalized commands, you can tailor the bot to suit your server's unique needs.
+### Fun
 
-## Getting Started
+| Command | What it does |
+| --- | --- |
+| `/coinflip` | Flip a coin. |
+| `/roll [sides]` | Roll a die with 2–100 sides; defaults to 6. |
+| `/eightball question` | Get a playful answer to a question. |
 
-TODO
+### Administration and moderation
 
-## Contributing
+| Command | Caller permission | Bot permission | What it does |
+| --- | --- | --- | --- |
+| `/announce message` | Manage Messages | Send Messages in this channel | Posts an announcement and suppresses user, role, and everyone mentions. |
+| `/kick member [reason]` | Kick Members | Kick Members | Remove a member from the server. |
+| `/ban member [reason]` | Ban Members | Ban Members | Ban a member from the server. |
+| `/timeout member minutes [reason]` | Moderate Members | Moderate Members | Timeout a member for 1 minute to 28 days. |
+| `/purge amount` | Manage Messages | Manage Messages and Read Message History | Delete 1–100 recent messages in a text channel or thread. |
 
-We are currently not accepting any new contributors for now, but please watch this space as we will gradually want to open up for contributions once our feet are on the ground.
+Discord role hierarchy and server rules still apply. The bot reports when
+Discord refuses an action, for example when the target's role is above the
+bot's role. `/help` hides each restricted command unless you have its caller
+permission.
+
+## Setup
+
+1. Install Python 3.10 or later.
+2. Create and activate a virtual environment.
+3. Install dependencies:
+
+   ```sh
+   pip install -r requirements.txt
+   ```
+
+4. Set `CHOCONATOR_TOKEN` in the environment. Keep the token secret; do not
+   commit it to source control. You may instead put it in a local `.env` file.
+5. Invite the bot with the `bot` and `applications.commands` scopes. Grant the
+   bot only the channel and moderation permissions it needs.
+6. Start the bot:
+
+   ```sh
+   python choconator.py
+   ```
+
+The bot requests the Server Members and Message Content intents. Enable those
+intents for the application in the Discord Developer Portal. Slash commands
+are synchronized when the bot connects.
+
+## Tests
+
+Install the development dependencies and run the test suite:
+
+```sh
+pip install -r requirements-dev.txt
+CHOCONATOR_TOKEN=test-token pytest
+```
+
+The configured suite requires 100% line coverage. To include branch coverage:
+
+```sh
+CHOCONATOR_TOKEN=test-token pytest --cov-branch
+```
 
 ## License
 
-Choconator is released under the [MIT License](https://opensource.org/licenses/MIT). See the [LICENSE](https://github.com/your-username/choconator/blob/main/LICENSE) file for more information.
-
-## Contact
-
-If you have any questions or need further assistance, feel free to reach out to us on Discord at `@mitstuu`.
-
-We hope you enjoy using Choconator and find it valuable for your server!
-
+Choconator is released under the MIT License. See [LICENSE](LICENSE).
