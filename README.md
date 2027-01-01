@@ -73,10 +73,12 @@ pip install -r requirements-dev.txt
 CHOCONATOR_TOKEN=test-token pytest
 ```
 
-The configured suite requires 100% line coverage. To include branch coverage:
+Run a single file or test normally; partial runs report their coverage without
+failing the test result because unrelated modules were not executed. To verify
+the complete suite against the 100% line-and-branch coverage requirement, run:
 
 ```sh
-CHOCONATOR_TOKEN=test-token pytest --cov-branch
+CHOCONATOR_TOKEN=test-token pytest --cov-fail-under=100
 ```
 
 ## License
