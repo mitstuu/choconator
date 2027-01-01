@@ -16,26 +16,25 @@ def bot_module(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_load_cogs_success_without_setup(bot_module, monkeypatch):
-    async def fail_setup(bot):
-        raise AssertionError("setup should not be called")
-
-    fake_module = SimpleNamespace()
-    fake_module.setup = fail_setup
-    monkeypatch.setattr(bot_module.importlib, "import_module", lambda name: fake_module)
+    imported = []
+    monkeypatch.setattr(
+        bot_module.importlib,
+        "import_module",
+        lambda name: imported.append(name) or SimpleNamespace(),
+    )
     monkeypatch.setattr(
         bot_module,
         "cog_directory",
-        bot_module.Path("/tmp") / "cogs",
+        SimpleNamespace(
+            glob=lambda pattern: [
+                bot_module.Path("/tmp/cogs/loaded.py"),
+                bot_module.Path("/tmp/cogs/__init__.py"),
+            ]
+        ),
     )
 
-    fake_directory = SimpleNamespace(
-        glob=lambda pattern: [
-            bot_module.Path("/tmp/cogs/loaded.py"),
-            bot_module.Path("/tmp/cogs/__init__.py"),
-        ]
-    )
-    monkeypatch.setattr(bot_module, "cog_directory", fake_directory)
     await bot_module.load_cogs()
+    assert imported == ["cogs.loaded"]
 
 
 @pytest.mark.asyncio

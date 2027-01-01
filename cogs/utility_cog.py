@@ -38,7 +38,7 @@ class UtilityCog(commands.Cog):
 
     # command to set a user's birthday
     @commands.command(name='bday', aliases=['birthday'])
-    async def birthday(self, ctx, day: int, month: int, year: int = None):
+    async def birthday(self, ctx, day: int, month: int, year: int | None = None):
         """
         Set your birthday. Example: c.bday 1 1 (for January 1st)
         :param day: The day of your birthday.

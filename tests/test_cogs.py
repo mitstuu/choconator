@@ -172,6 +172,64 @@ async def test_utility_member_join_ignored(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_utility_member_join_missing_welcome_channel(monkeypatch):
+    cog = UtilityCog.__new__(UtilityCog)
+    member = SimpleNamespace(
+        bot=False,
+        joined_at=None,
+        display_name="Tester",
+        avatar=SimpleNamespace(url="https://example.com/avatar.png"),
+        mention="@Tester",
+        guild=SimpleNamespace(text_channels=[], roles=[]),
+    )
+    monkeypatch.setattr(
+        "cogs.utility_cog.discord.utils.get",
+        lambda items, id=None: (
+            SimpleNamespace(mention="#rules")
+            if id == 775210186364813372
+            else SimpleNamespace(send=lambda *args, **kwargs: asyncio.sleep(0))
+            if id == 820784545426964480
+            else None
+        ),
+    )
+    await cog.on_member_join(member)
+
+
+@pytest.mark.asyncio
+async def test_utility_member_join_missing_welcomers_role(monkeypatch):
+    cog = UtilityCog.__new__(UtilityCog)
+    sent = []
+
+    async def send(*args, **kwargs):
+        sent.append((args, kwargs))
+
+    welcome_card = SimpleNamespace(send=send)
+    welcome_chat = SimpleNamespace(send=send)
+    member = SimpleNamespace(
+        bot=False,
+        joined_at=None,
+        display_name="Tester",
+        avatar=SimpleNamespace(url="https://example.com/avatar.png"),
+        mention="@Tester",
+        guild=SimpleNamespace(
+            text_channels=[welcome_card, welcome_chat],
+            roles=[],
+        ),
+    )
+    monkeypatch.setattr(
+        "cogs.utility_cog.discord.utils.get",
+        lambda items, id=None: (
+            welcome_card if id == 775210285853835265
+            else SimpleNamespace(mention="#rules") if id == 775210186364813372
+            else welcome_chat if id == 820784545426964480
+            else None
+        ),
+    )
+    await cog.on_member_join(member)
+    assert len(sent) == 1
+
+
+@pytest.mark.asyncio
 async def test_utility_setup(monkeypatch):
     monkeypatch.setattr(
         UtilityCog.check_birthdays,
